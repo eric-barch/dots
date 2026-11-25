@@ -1,8 +1,16 @@
 { inputs, config, lib, pkgs, ... }:
 let
-  # Stable UUID for a space or pin, derived from a name. Renaming one makes
-  # Zen treat it as a new item.
-  uuid =
+  # Zen identifies each space and pin by a UUID and saves its state under that
+  # UUID. This function derives the UUID from a seed (e.g. `zen-space-blog`)
+  # so it stays the same across rebuilds. If it changed on rebuild (e.g. if we
+  # used a random UUID), the following would happen:
+  #
+  #   - Spaces: Zen would replace the old space with a new empty one, and
+  #             since `spacesForce = true`, `home-manager` would delete the
+  #             old one and its state would be lost.
+  #   - Pins: Each pin would reset, dropping any state tied to it, like the
+  #           tab it had open.
+  mkUuid =
     seed:
     let
       h = builtins.hashString "sha256" seed;
@@ -77,19 +85,19 @@ let
   };
 
   mkSpace = name: space: {
-    id = uuid "zen-space-${name}";
+    id = mkUuid "zen-space-${name}";
     inherit (space) position icon;
     container = space.containerId;
     pins = {
       gmail = {
-        id = uuid "zen-pin-${name}-gmail";
+        id = mkUuid "zen-pin-${name}-gmail";
         url = googleUrl space.email "https://mail.google.com/mail/";
         position = 1;
         isEssential = true;
         container = space.containerId;
       };
       googleCalendar = {
-        id = uuid "zen-pin-${name}-calendar";
+        id = mkUuid "zen-pin-${name}-calendar";
         url = googleUrl space.email "https://calendar.google.com/calendar/";
         position = 2;
         isEssential = true;
