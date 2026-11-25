@@ -1,0 +1,21 @@
+! YouTube: keep comments under the video instead of in a right-hand
+! panel. From
+! https://techdows.com/how-to-revert-youtube-right-side-comment-desktop-layout.html
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_watch_eligible_to_switch_to_grid, false)
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_watch_enable_single_column_grid_view, false)
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_fixed_panel_watch_next_grid_swap, false)
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_live_chat_panel_watch_next_grid_swap, false)
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_watch_fixed_default_panels, false)
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_engagement_panel_show_description, false)
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_watch_move_summary_to_sd, false)
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_watch_hero_list, false)
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_watch_split_scroll, false)
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_side_rail_dismissible_panels, false)
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.kevlar_watch_hide_comments_while_panel_open, false)
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.kevlar_watch_cinematics, false)
+! Brings back the theater mode button the layout test removes.
+youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.disable_theater_mode, false)
+! Hides the empty side rail and the space it leaves.
+youtube.com##.ytSideRailViewModelHost
+youtube.com##ytd-watch-flexy:style(--ytd-watch-flexy-fixed-side-menu-width: 0px !important)
+youtube.com##ytd-watch-flexy #columns::after:style(width: 0 !important; display: none !important)

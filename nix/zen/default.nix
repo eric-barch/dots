@@ -23,6 +23,12 @@ let
     default_area = "menupanel";
   };
 
+  # uBlock Origin's My filters, one per line. uBO replaces its list with
+  # these on every start, so edits made in its dashboard are lost.
+  ublockFilters = lib.filter (l: l != "") (
+    lib.splitString "\n" (builtins.readFile ./ublock-filters.txt)
+  );
+
   # Our unsigned add-on for the ⌃⇧H/K/O shortcuts; see shortcuts/. Zen only
   # replaces it when its version changes, so each build stamps one from the
   # build time. Zip can't store the store's 1970 timestamps, so they're
@@ -156,6 +162,9 @@ in
           installation_mode = "force_installed";
         };
       };
+
+      # Settings handed to extensions; see ublockFilters.
+      "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite.filters = ublockFilters;
     };
 
     # See HACK note above.
