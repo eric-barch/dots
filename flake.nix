@@ -1,5 +1,5 @@
 {
-  description = "mac";
+  description = "eric's macOS home manager config";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
