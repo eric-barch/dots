@@ -18,9 +18,17 @@ let
     in
     "${s 0 8 h}-${s 8 4 h}-4${s 13 3 h}-8${s 17 3 h}-${s 20 12 h}";
 
-  # Google sign-in with the account pre-filled, continuing to the app.
-  googleUrl =
-    email: target: "https://accounts.google.com/AccountChooser?Email=${email}&continue=${target}";
+  # Each space gets tied to one Google account through its tab container. Gmail
+  # and Google Calendar in the `blog` space should open the inbox and calendar
+  # for eric@barch.blog, but in the `professional` space they should open the 
+  # inbox and calendar for eric.michael.barch@gmail.com.
+  #
+  # This function builds a URL that opens Google's account chooser with
+  # `email` prefilled so you don't have to remember which space to sign into 
+  # on the first open. It then continues to `continue`, Gmail or Calendar, 
+  # depending on the pin.
+  mkGoogleUrl =
+    email: continue: "https://accounts.google.com/accountchooser?email=${email}&continue=${continue}";
 
   # Extension from addons.mozilla.org, kept updated. It can be disabled in
   # Zen but only removed here.
@@ -91,14 +99,14 @@ let
     pins = {
       gmail = {
         id = mkUuid "zen-pin-${name}-gmail";
-        url = googleUrl space.email "https://mail.google.com/mail/";
+        url = mkGoogleUrl space.email "https://mail.google.com/mail/";
         position = 1;
         isEssential = true;
         container = space.containerId;
       };
       googleCalendar = {
         id = mkUuid "zen-pin-${name}-calendar";
-        url = googleUrl space.email "https://calendar.google.com/calendar/";
+        url = mkGoogleUrl space.email "https://calendar.google.com/calendar/";
         position = 2;
         isEssential = true;
         container = space.containerId;
