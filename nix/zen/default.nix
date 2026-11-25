@@ -30,12 +30,16 @@ let
   mkGoogleUrl =
     email: continue: "https://accounts.google.com/accountchooser?email=${email}&continue=${continue}";
 
-  # Extension from addons.mozilla.org, kept updated. It can be disabled in
-  # Zen but only removed here.
-  amo = slug: {
+  # Builds the `ExtensionSettings` policy entry for one extension from
+  # addons.mozilla.org, given its slug (the name in its URL, e.g.
+  # `ublock-origin`).
+  #
+  # The extension installs automatically, always at its latest version, with
+  # its icon in the extensions menu instead of the toolbar. It can be disabled
+  # in the Zen GUI, but must be removed from this config to fully uninstall it.
+  mkExtensionSettings = slug: {
     install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
     installation_mode = "normal_installed";
-    # Icon in the extensions menu, not the toolbar.
     default_area = "menupanel";
   };
 
@@ -168,10 +172,10 @@ in
       DisableFirefoxAccounts = true;
 
       ExtensionSettings = {
-        "{d634138d-c276-4fc8-924b-40a0ea21d284}" = amo "1password-x-password-manager";
-        "addon@darkreader.org" = amo "darkreader";
-        "uBlock0@raymondhill.net" = amo "ublock-origin";
-        "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = amo "vimium-ff";
+        "{d634138d-c276-4fc8-924b-40a0ea21d284}" = mkExtensionSettings "1password-x-password-manager";
+        "addon@darkreader.org" = mkExtensionSettings "darkreader";
+        "uBlock0@raymondhill.net" = mkExtensionSettings "ublock-origin";
+        "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = mkExtensionSettings "vimium-ff";
         # Reinstalled from the local file on every start, so rebuilds apply.
         "zen-shortcuts@dots" = {
           install_url = "file://${zenShortcuts}";
