@@ -171,69 +171,57 @@ in
   };
 
   programs.zen-browser = {
-    enable = true;
     darwinDefaultsId = "app.zen-browser.zen";
-
+    enable = true;
     policies = {
-      # Skip Zen's first-run and post-update tabs.
-      OverrideFirstRunPage = "";
-      OverridePostUpdatePage = "";
-      # No Mozilla account sign-in or sync.
       DisableFirefoxAccounts = true;
-
       ExtensionSettings = {
         "{d634138d-c276-4fc8-924b-40a0ea21d284}" = mkExtensionSettings "1password-x-password-manager";
         "addon@darkreader.org" = mkExtensionSettings "darkreader";
         "uBlock0@raymondhill.net" = mkExtensionSettings "ublock-origin";
         "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = mkExtensionSettings "vimium-ff";
       };
-
-      # Settings handed to extensions; see uBlockFilters.
+      OverrideFirstRunPage = "";
+      OverridePostUpdatePage = "";
       "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite.filters = uBlockFilters;
     };
-
     profiles.default = {
+      containers = lib.mapAttrs (_: mkContainer) spaces;
+      containersForce = true;
       id = 0;
-      path = "default";
       isDefault = true;
-
-      settings = {
-        "browser.warnOnQuitShortcut" = false;
-        "browser.shell.checkDefaultBrowser" = false;
-        "browser.aboutConfig.showWarning" = false;
-        "zen.workspaces.container-specific-essentials-enabled" = true;
-        "zen.view.show-newtab-button-top" = false;
-        # Address bar in its own toolbar above the page, not in the sidebar.
-        "zen.view.use-single-toolbar" = false;
-        # New windows share only pinned tabs and Essentials, not every tab.
-        "zen.window-sync.sync-only-pinned-tabs" = true;
-        "browser.uiCustomization.state" = builtins.toJSON toolbarLayout;
-        # Zen adds a compact mode toggle on first run regardless of the
-        # layout; marking that done keeps it out.
-        "zen.ui.migration.compact-mode-button-added" = true;
-        "zen.welcome-screen.seen" = true;
-        # Zen opens its privacy policy as a second first-run tab.
-        "startup.homepage_welcome_url.additional" = "";
-        # 1Password handles addresses and cards.
-        "extensions.formautofill.addresses.capture.enabled" = false;
-        "extensions.formautofill.creditCards.enabled" = false;
-        # Compact mode hides the sidebar and the address bar together.
-        "zen.view.compact.hide-tabbar" = true;
-        "zen.view.compact.hide-toolbar" = true;
-      };
-
-      userChrome = builtins.readFile ./userChrome.css;
-
+      path = "default";
       search = {
         force = true;
         default = "ddg";
       };
-
-      containersForce = true;
-      containers = lib.mapAttrs (_: mkContainer) spaces;
-
-      spacesForce = true;
+      settings = {
+        "browser.aboutConfig.showWarning" = false;
+        "browser.shell.checkDefaultBrowser" = false;
+        "browser.uiCustomization.state" = builtins.toJSON toolbarLayout;
+        "browser.warnOnQuitShortcut" = false;
+        # 1Password handles addresses and cards.
+        "extensions.formautofill.addresses.capture.enabled" = false;
+        "extensions.formautofill.creditCards.enabled" = false;
+        # Zen opens its privacy policy as a second first-run tab.
+        "startup.homepage_welcome_url.additional" = "";
+        # Zen adds a compact mode toggle on first run regardless of the
+        # layout. Marking that done keeps it out.
+        "zen.ui.migration.compact-mode-button-added" = true;
+        # Compact mode hides the sidebar and the address bar together.
+        "zen.view.compact.hide-tabbar" = true;
+        "zen.view.compact.hide-toolbar" = true;
+        "zen.view.show-newtab-button-top" = false;
+        # Address bar in its own toolbar above the page, not in the sidebar.
+        "zen.view.use-single-toolbar" = false;
+        "zen.welcome-screen.seen" = true;
+        # New windows share only pinned tabs and Essentials, not every tab.
+        "zen.window-sync.sync-only-pinned-tabs" = true;
+        "zen.workspaces.container-specific-essentials-enabled" = true;
+      };
       spaces = lib.mapAttrs mkSpace spaces;
+      spacesForce = true;
+      userChrome = builtins.readFile ./userChrome.css;
     };
   };
 
