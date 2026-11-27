@@ -28,7 +28,7 @@ let
   # on the first open. It then continues to `continue`, Gmail or Calendar, 
   # depending on the pin.
   mkGoogleUrl =
-    email: continue: "https://accounts.google.com/accountchooser?email=${email}&continue=${continue}";
+    email: continue: "https://accounts.google.com/AccountChooser?Email=${email}&continue=${continue}";
 
   # Builds the `ExtensionSettings` policy entry for one extension from
   # addons.mozilla.org, given its slug (the name in its URL, e.g.
