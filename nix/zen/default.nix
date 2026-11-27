@@ -220,5 +220,4 @@ in
       userChrome = builtins.readFile ./userChrome.css;
     };
   };
-
 }
