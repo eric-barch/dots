@@ -1,17 +1,7 @@
 /* Targets Zen's internal elements, so a Zen update can break any rule; a
    broken rule falls back to Zen's default look. */
 
-/* Edge-to-edge page: no gap or rounding at the window's right and bottom
-   edges, and in compact mode on every side. */
-:root:not([inDOMFullscreen="true"]) #zen-tabbox-wrapper {
-  margin-right: 0 !important;
-  margin-bottom: 0 !important;
-}
-:root:not([inDOMFullscreen="true"]) .browserSidebarContainer {
-  border-top-right-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
-  border-bottom-left-radius: 0 !important;
-}
+/* Edge-to-edge page in compact mode: no gap or rounding on any side. */
 :root[zen-compact-mode="true"]:not([inDOMFullscreen="true"]) #zen-tabbox-wrapper {
   margin: 0 !important;
 }
