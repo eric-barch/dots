@@ -132,25 +132,43 @@ let
     };
   };
 
-  # HACK: the flake skips writing spaces and pins when Zen's session file
-  # doesn't exist yet (a new profile), so seed an empty one.
-  # TODO: remove once upstream fixes it:
-  # https://github.com/0xc000022070/zen-browser-flake/pull/401
   zenProfilePath =
     "${config.programs.zen-browser.profilesPath}/${config.programs.zen-browser.profiles.default.path}";
-  emptySession = pkgs.writeText "zen-empty-session.json" (
-    builtins.toJSON {
-      lastCollected = 0;
-      spaces = [ ];
-      tabs = [ ];
-      folders = [ ];
-      groups = [ ];
-      splitViewData = [ ];
-    }
-  );
 in
 {
   imports = [ inputs.zen-browser.homeModules.beta ];
+
+  # HACK: The Zen flake skips writing spaces and pins when the profile has no
+  # session file yet, e.g. on a new profile or after wiping Zen state. This
+  # creates an empty one first, before the flake's `zen-browser-default` step.
+  home.activation.zenSeedSession =
+    lib.hm.dag.entryBetween [ "zen-browser-default" ] [ "writeBoundary" ] ''
+      run ${pkgs.bash}/bin/bash ${./seed-session.bash} ${lib.escapeShellArg zenProfilePath} ${lib.getExe pkgs.mozlz4a}
+    '';
+
+  # Keyboard shortcut overrides, by <key> id; an empty entry turns one off.
+  # Compact mode toggles with ⌃/ instead of Zen's default ⌘S. Read-only, so
+  # changes made in about:keyboard won't stick.
+  home.file."${zenProfilePath}/customKeys.json".text = builtins.toJSON {
+    zen-compact-mode-toggle = {
+      modifiers = "control";
+      key = "/";
+    };
+  };
+
+  # home-manager links `profiles.ini` from the read-only Nix store. Zen tries
+  # to record which profile it uses there, and when it can't, it opens a new
+  # empty profile instead of the one this config sets up.
+  # `MOZ_LEGACY_PROFILES=1` makes Zen skip that and open the default profile.
+  # On macOS, home-manager's docs say to set it with `launchctl setenv` so apps
+  # opened from the Dock see it too.
+  launchd.agents.moz-legacy-profiles = {
+    enable = true;
+    config = {
+      ProgramArguments = [ "/bin/launchctl" "setenv" "MOZ_LEGACY_PROFILES" "1" ];
+      RunAtLoad = true;
+    };
+  };
 
   programs.zen-browser = {
     enable = true;
@@ -173,22 +191,6 @@ in
       # Settings handed to extensions; see uBlockFilters.
       "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite.filters = uBlockFilters;
     };
-
-    # See HACK note above.
-    activationFragments.default = [
-      {
-        priority = 0;
-        requiresLock = true;
-        skipSubject = "initial session";
-        text = ''
-          if [[ ! -e ${lib.escapeShellArg "${zenProfilePath}/zen-sessions.jsonlz4"} ]]; then
-            run mkdir -p ${lib.escapeShellArg zenProfilePath}
-            run ${lib.getExe pkgs.mozlz4a} ${emptySession} \
-              ${lib.escapeShellArg "${zenProfilePath}/zen-sessions.jsonlz4"}
-          fi
-        '';
-      }
-    ];
 
     profiles.default = {
       id = 0;
@@ -235,23 +237,4 @@ in
     };
   };
 
-  # Keyboard shortcut overrides, by <key> id; an empty entry turns one off.
-  # Compact mode toggles with ⌃/ instead of Zen's default ⌘S. Read-only, so
-  # changes made in about:keyboard won't stick.
-  home.file."${zenProfilePath}/customKeys.json".text = builtins.toJSON {
-    zen-compact-mode-toggle = {
-      modifiers = "control";
-      key = "/";
-    };
-  };
-
-  # home-manager owns profiles.ini, so Zen can't save its profile choice;
-  # this makes it use the Default=1 profile.
-  launchd.agents.moz-legacy-profiles = {
-    enable = true;
-    config = {
-      ProgramArguments = [ "/bin/launchctl" "setenv" "MOZ_LEGACY_PROFILES" "1" ];
-      RunAtLoad = true;
-    };
-  };
 }
