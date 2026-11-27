@@ -76,12 +76,16 @@ let
     };
   };
 
-  mkContainer = _: space: {
+  # Converts a space from `spaces` into the format of the Zen module's
+  # `containers` option.
+  mkContainer = space: {
     id = space.containerId;
     inherit (space) color;
     icon = "circle";
   };
 
+  # Converts a space from `spaces` into the format of the Zen module's `spaces`
+  # option, with Gmail and Google Calendar pinned as Essentials.
   mkSpace = name: space: {
     id = mkUuid "zen-space-${name}";
     inherit (space) position icon;
@@ -104,26 +108,28 @@ let
     };
   };
 
-  # Toolbar areas changed from Zen's defaults. Edits made in Customize
-  # Toolbar reset on restart.
+  # Customizations to Zen's default toolbar layout.
   toolbarLayout = {
+    # Format version of this layout. Without it, Firefox may try to migrate
+    # the layout, adding or removing toolbar buttons.
+    currentVersion = 28;
+    # Buttons in each toolbar area, in order. Areas not listed here keep Zen's
+    # defaults.
     placements = {
-      # No compact mode toggle.
+      # Removes the compact mode toggle from the top of the sidebar. Compact
+      # mode should be toggled with its keyboard shortcut instead.
       zen-sidebar-top-buttons = [ ];
-      # No flexible spaces around the address bar. Back and forward can't
-      # leave this toolbar; userChrome draws the nav buttons over the
-      # sidebar.
+      # The toolbar above the page. `userChrome.css` moves `back-button`,
+      # `forward-button`, and `stop-reload-button` to the top of the sidebar,
+      # since Zen can't place them there natively.
       nav-bar = [
         "back-button"
         "forward-button"
         "stop-reload-button"
-        "vertical-spacer"
         "urlbar-container"
         "unified-extensions-button"
       ];
     };
-    # Format version of this layout, so Firefox doesn't try to migrate it.
-    currentVersion = 28;
   };
 
   # HACK: the flake skips writing spaces and pins when Zen's session file
@@ -222,7 +228,7 @@ in
       };
 
       containersForce = true;
-      containers = lib.mapAttrs mkContainer spaces;
+      containers = lib.mapAttrs (_: mkContainer) spaces;
 
       spacesForce = true;
       spaces = lib.mapAttrs mkSpace spaces;
