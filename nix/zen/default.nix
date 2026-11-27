@@ -55,20 +55,6 @@ let
     lib.splitString "\n" (builtins.readFile ./ublock-filters.txt)
   );
 
-  # Our unsigned add-on for the ⌃⇧H/K/O shortcuts; see shortcuts/. Zen only
-  # replaces it when its version changes, so each build stamps one from the
-  # build time. Zip can't store the store's 1970 timestamps, so they're
-  # bumped to 1980.
-  zenShortcuts = pkgs.runCommand "zen-shortcuts.xpi" { nativeBuildInputs = [ pkgs.zip ]; } ''
-    cp -r ${./shortcuts} src
-    chmod -R u+w src
-    t=$(date +%s)
-    sed -i "s/\"version\": \"1.0\"/\"version\": \"1.$((t / 100000)).$((t % 100000))\"/" src/manifest.json
-    find src -exec touch -d @315532800 {} +
-    cd src
-    zip -q -r -X $out .
-  '';
-
   # One entry per space. Each gets a container of the same name, plus Gmail
   # and Calendar Essentials signed into its Google account. Keep a
   # containerId once set; Zen ties the container's tabs to it.
@@ -182,11 +168,6 @@ in
         "addon@darkreader.org" = mkExtensionSettings "darkreader";
         "uBlock0@raymondhill.net" = mkExtensionSettings "ublock-origin";
         "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = mkExtensionSettings "vimium-ff";
-        # Reinstalled from the local file on every start, so rebuilds apply.
-        "zen-shortcuts@dots" = {
-          install_url = "file://${zenShortcuts}";
-          installation_mode = "force_installed";
-        };
       };
 
       # Settings handed to extensions; see uBlockFilters.
@@ -234,10 +215,9 @@ in
         # 1Password handles addresses and cards.
         "extensions.formautofill.addresses.capture.enabled" = false;
         "extensions.formautofill.creditCards.enabled" = false;
-        # Let the shortcuts add-on install unsigned and run its privileged
-        # part.
-        "xpinstall.signatures.required" = false;
-        "extensions.experiments.enabled" = true;
+        # Compact mode hides the sidebar and the address bar together.
+        "zen.view.compact.hide-tabbar" = true;
+        "zen.view.compact.hide-toolbar" = true;
       };
 
       userChrome = builtins.readFile ./userChrome.css;
@@ -256,10 +236,13 @@ in
   };
 
   # Keyboard shortcut overrides, by <key> id; an empty entry turns one off.
-  # ⌘S (Zen's own compact mode toggle) is off because the shortcuts add-on
-  # replaces it. Read-only, so changes made in about:keyboard won't stick.
+  # Compact mode toggles with ⌃/ instead of Zen's default ⌘S. Read-only, so
+  # changes made in about:keyboard won't stick.
   home.file."${zenProfilePath}/customKeys.json".text = builtins.toJSON {
-    zen-compact-mode-toggle = { };
+    zen-compact-mode-toggle = {
+      modifiers = "control";
+      key = "/";
+    };
   };
 
   # home-manager owns profiles.ini, so Zen can't save its profile choice;
