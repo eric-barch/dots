@@ -22,6 +22,12 @@ export ZDOTDIR="${ZDOTDIR:-$XDG_CONFIG_HOME/zsh}"
 # pnpm
 export PNPM_HOME="${XDG_DATA_HOME}/pnpm"
 
+# Add Nix executables to $PATH. The Nix installer puts this in /etc/zshrc, but
+# macOS updates overwrite that file.
+if [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
+  source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+fi
+
 # Add XDG and Homebrew executables to $PATH
 # Equivalent to `export PATH="$BIN_HOME:/opt/homebrew/bin:$PATH"`, but de-duped
 typeset -U path
