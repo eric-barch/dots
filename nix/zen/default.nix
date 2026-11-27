@@ -146,9 +146,9 @@ in
       run ${pkgs.bash}/bin/bash ${./seed-session.bash} ${lib.escapeShellArg zenProfilePath} ${lib.getExe pkgs.mozlz4a}
     '';
 
-  # Keyboard shortcut overrides, by <key> id; an empty entry turns one off.
-  # Compact mode toggles with ⌃/ instead of Zen's default ⌘S. Read-only, so
-  # changes made in about:keyboard won't stick.
+  # Overrides keyboard shortcuts, keyed by <key> id. Makes ⌃/ toggle compact
+  # mode instead of Zen's default ⌘S. The file is read-only, so changes made in
+  # about:keyboard won't stick.
   home.file."${zenProfilePath}/customKeys.json".text = builtins.toJSON {
     zen-compact-mode-toggle = {
       modifiers = "control";
