@@ -55,9 +55,10 @@ let
     lib.splitString "\n" (builtins.readFile ./ublock-filters.txt)
   );
 
-  # One entry per space. Each gets a container of the same name, plus Gmail
-  # and Calendar Essentials signed into its Google account. Keep a
-  # containerId once set; Zen ties the container's tabs to it.
+  # The configuration of each space.
+  # [Containers](https://support.mozilla.org/en-US/kb/how-use-firefox-containers),
+  # keyed by `containerId`, isolate cookies, so I can use one browsing context 
+  # for work and another for social, for example.
   spaces = {
     blog = {
       position = 1;
@@ -72,13 +73,6 @@ let
       color = "green";
       icon = "👔";
       email = "eric.michael.barch@gmail.com";
-    };
-    current = {
-      position = 3;
-      containerId = 3;
-      color = "blue";
-      icon = "🚰";
-      email = "eric@currentsoftware.app";
     };
   };
 
