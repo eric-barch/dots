@@ -205,8 +205,7 @@ in
         # Zen adds a compact mode toggle on first run regardless of the
         # layout. Marking that done keeps it out.
         "zen.ui.migration.compact-mode-button-added" = true;
-        # Compact mode hides the sidebar and the address bar together.
-        "zen.view.compact.hide-tabbar" = true;
+        # Makes compact mode hide the address bar too, not just the sidebar.
         "zen.view.compact.hide-toolbar" = true;
         "zen.view.show-newtab-button-top" = false;
         # Address bar in its own toolbar above the page, not in the sidebar.
