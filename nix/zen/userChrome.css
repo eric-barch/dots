@@ -1,26 +1,31 @@
-/* Targets Zen's internal elements, so a Zen update can break any rule; a
-   broken rule falls back to Zen's default look. */
+/* Every rule here targets Zen's internal elements, so a Zen update can break
+   any of them. A broken rule falls back to Zen's default look. */
 
-/* Edge-to-edge page in compact mode: no gap or rounding on any side. */
+/* Removes the gap and rounded corners around the page in compact mode. */
 :root[zen-compact-mode="true"]:not([inDOMFullscreen="true"]) #zen-tabbox-wrapper {
   margin: 0 !important;
 }
 :root[zen-compact-mode="true"]:not([inDOMFullscreen="true"]) .browserSidebarContainer {
   border-radius: 0 !important;
 }
-/* No app menu (⋯) button; its items are all in the macOS menu bar. It
-   isn't a toolbar item, so the toolbar layout can't remove it. */
+
+/* Hides the ⋯ app menu button, since everything in it is also in the macOS
+   menu bar. It isn't a toolbar item, so the toolbar layout can't remove it. */
 #PanelUI-button {
   display: none !important;
 }
-/* Line up the address bar: centered in the toolbar (it sat half a point
-   high), its left edge on the page's, and its right gap equal to its top
-   gap so its corner nests inside the window's. All measured. */
+
+/* Lines up the address bar. It sat half a point high, so this centers it in
+   the toolbar. It also puts its left edge on the page's left edge and makes
+   its right gap match its top gap, so its corner nests inside the window's
+   corner. All values were measured. */
 #urlbar-container {
   translate: 0 0.5px !important;
   margin-inline: -1px -2px !important;
 }
-/* A hidden compact-mode toolbar still reserves a strip at the top. */
+
+/* Collapses the strip Zen still reserves at the top for the toolbar when
+   compact mode hides it. */
 @media -moz-pref("zen.view.compact.hide-toolbar") {
   :root[zen-compact-mode="true"] #zen-appcontent-navbar-wrapper:not(:is([zen-has-hover], [has-popup-menu], [zen-compact-mode-active])) {
     height: 0 !important;
@@ -28,9 +33,10 @@
   }
 }
 
-/* Back, forward and reload appear at the end of the sidebar's top row, so
-   the address bar starts where the sidebar ends. Firefox keeps them in the
-   toolbar, so each is fixed at 32px and the first pulled left by 96px. */
+/* Moves back, forward and reload to the end of the sidebar's top row, so the
+   address bar starts where the sidebar ends. Firefox can't move them out of
+   the toolbar, so each button is fixed at 32px wide and the first one is
+   pulled 96px to the left. */
 #nav-bar :is(#back-button, #forward-button, #stop-reload-button) {
   width: 32px !important;
   min-width: 32px !important;
@@ -38,7 +44,8 @@
   margin-inline: 0 !important;
   padding-inline: 0 !important;
   justify-content: center !important;
-  /* Optical nudge so reload looks flush with the Essentials below. */
+  /* Shifts the buttons half a pixel left so reload looks flush with the
+     Essentials below. */
   translate: -0.5px 0 !important;
 }
 #nav-bar #stop-reload-button > toolbarbutton {
