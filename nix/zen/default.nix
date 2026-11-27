@@ -43,9 +43,15 @@ let
     default_area = "menupanel";
   };
 
-  # uBlock Origin's My filters, one per line. uBO replaces its list with
-  # these on every start, so edits made in its dashboard are lost.
-  ublockFilters = lib.filter (l: l != "") (
+  # Custom uBlock Origin filters, one per line in `ublock-filters.txt`. YouTube
+  # put eric@barch.blog in an experiment that moves comments into a side panel
+  # next to the video. These filters undo it, keeping comments below the video.
+  # Source: https://techdows.com/how-to-revert-youtube-right-side-comment-desktop-layout.html
+  #
+  # uBlock replaces its "My filters" list with these on every start, so edits
+  # made in the browser dashboard are lost. Instead, edit filters in
+  # `ublock-filters.txt`, then run `home-manager switch` and restart Zen.
+  uBlockFilters = lib.filter (l: l != "") (
     lib.splitString "\n" (builtins.readFile ./ublock-filters.txt)
   );
 
@@ -183,8 +189,8 @@ in
         };
       };
 
-      # Settings handed to extensions; see ublockFilters.
-      "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite.filters = ublockFilters;
+      # Settings handed to extensions; see uBlockFilters.
+      "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite.filters = uBlockFilters;
     };
 
     # See HACK note above.
