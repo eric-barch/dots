@@ -188,9 +188,6 @@ in
     profiles.default = {
       containers = lib.mapAttrs (_: mkContainer) spaces;
       containersForce = true;
-      id = 0;
-      isDefault = true;
-      path = "default";
       search = {
         force = true;
         default = "ddg";
