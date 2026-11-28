@@ -53,3 +53,8 @@
 #nav-bar #back-button {
   margin-inline-start: -96px !important;
 }
+/* Keeps the buttons after the window buttons in compact mode, where Zen moves
+   the window buttons into the toolbar and the sidebar isn't there to cover. */
+:root[zen-compact-mode="true"] #nav-bar #back-button {
+  margin-inline-start: 0 !important;
+}
