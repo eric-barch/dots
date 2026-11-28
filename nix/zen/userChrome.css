@@ -15,13 +15,11 @@
   display: none !important;
 }
 
-/* Lines up the address bar. It sat half a point high, so this centers it in
-   the toolbar. It also puts its left edge on the page's left edge and makes
-   its right gap match its top gap, so its corner nests inside the window's
-   corner. All values were measured. */
+
+/* Widens the address bar by 1px on each side so its edges line up with the
+   page's edges. */
 #urlbar-container {
-  translate: 0 0.5px !important;
-  margin-inline: -1px -2px !important;
+  margin-inline: -1px !important;
 }
 
 /* Collapses the strip Zen still reserves at the top for the toolbar when
