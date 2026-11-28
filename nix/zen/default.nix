@@ -1,59 +1,15 @@
 { inputs, config, lib, pkgs, ... }:
 let
-  # Zen identifies each space and pin by a UUID and saves its state under that
-  # UUID. This function derives the UUID from a seed (e.g. `zen-space-blog`)
-  # so it stays the same across rebuilds. If it changed on rebuild (e.g. if we
-  # used a random UUID), the following would happen:
-  #
-  #   - Spaces: Zen would replace the old space with a new empty one, and
-  #             since `spacesForce = true`, `home-manager` would delete the
-  #             old one and its state would be lost.
-  #   - Pins: Each pin would reset, dropping any state tied to it, like the
-  #           tab it had open.
-  mkUuid =
-    seed:
-    let
-      h = builtins.hashString "sha256" seed;
-      s = builtins.substring;
-    in
-    "${s 0 8 h}-${s 8 4 h}-4${s 13 3 h}-8${s 17 3 h}-${s 20 12 h}";
+  inherit (import ./lib.nix) mkContainer mkExtensionSettings mkSpace mkZenProfilePath;
 
-  # Each space gets tied to one Google account through its tab container. Gmail
-  # and Google Calendar in the `blog` space should open the inbox and calendar
-  # for eric@barch.blog, but in the `professional` space they should open the 
-  # inbox and calendar for eric.michael.barch@gmail.com.
-  #
-  # This function builds a URL that opens Google's account chooser with
-  # `email` prefilled so you don't have to remember which space to sign into 
-  # on the first open. It then continues to `continue`, Gmail or Calendar, 
-  # depending on the pin.
-  mkGoogleUrl =
-    email: continue: "https://accounts.google.com/AccountChooser?Email=${email}&continue=${continue}";
-
-  # Builds the `ExtensionSettings` policy entry for one extension from
-  # addons.mozilla.org, given its slug (the name in its URL, e.g.
-  # `ublock-origin`).
-  #
-  # The extension installs automatically, always at its latest version, with
-  # its icon in the extensions menu instead of the toolbar. It can be disabled
-  # in the Zen GUI, but must be removed from this config to fully uninstall it.
-  mkExtensionSettings = slug: {
-    install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
-    installation_mode = "normal_installed";
-    default_area = "menupanel";
+  # The extensions to install, keyed by extension ID, each with the slug of its
+  # addons.mozilla.org page.
+  extensions = {
+    "{d634138d-c276-4fc8-924b-40a0ea21d284}" = "1password-x-password-manager";
+    "addon@darkreader.org" = "darkreader";
+    "uBlock0@raymondhill.net" = "ublock-origin";
+    "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = "vimium-ff";
   };
-
-  # Custom uBlock Origin filters, one per line in `ublock-filters.txt`. YouTube
-  # put eric@barch.blog in an experiment that moves comments into a side panel
-  # next to the video. These filters undo it, keeping comments below the video.
-  # Source: https://techdows.com/how-to-revert-youtube-right-side-comment-desktop-layout.html
-  #
-  # uBlock replaces its "My filters" list with these on every start, so edits
-  # made in the browser dashboard are lost. Instead, edit filters in
-  # `ublock-filters.txt`, then run `home-manager switch` and restart Zen.
-  uBlockFilters = lib.filter (l: l != "") (
-    lib.splitString "\n" (builtins.readFile ./ublock-filters.txt)
-  );
 
   # The configuration of each space.
   # [Containers](https://support.mozilla.org/en-US/kb/how-use-firefox-containers),
@@ -73,38 +29,6 @@ let
       color = "green";
       icon = "👔";
       email = "eric.michael.barch@gmail.com";
-    };
-  };
-
-  # Converts a space from `spaces` into the format of the Zen module's
-  # `containers` option.
-  mkContainer = space: {
-    id = space.containerId;
-    inherit (space) color;
-    icon = "circle";
-  };
-
-  # Converts a space from `spaces` into the format of the Zen module's `spaces`
-  # option, with Gmail and Google Calendar pinned as Essentials.
-  mkSpace = name: space: {
-    id = mkUuid "zen-space-${name}";
-    inherit (space) position icon;
-    container = space.containerId;
-    pins = {
-      gmail = {
-        id = mkUuid "zen-pin-${name}-gmail";
-        url = mkGoogleUrl space.email "https://mail.google.com/mail/";
-        position = 1;
-        isEssential = true;
-        container = space.containerId;
-      };
-      googleCalendar = {
-        id = mkUuid "zen-pin-${name}-calendar";
-        url = mkGoogleUrl space.email "https://calendar.google.com/calendar/";
-        position = 2;
-        isEssential = true;
-        container = space.containerId;
-      };
     };
   };
 
@@ -132,8 +56,17 @@ let
     };
   };
 
-  zenProfilePath =
-    "${config.programs.zen-browser.profilesPath}/${config.programs.zen-browser.profiles.default.path}";
+  # Custom uBlock Origin filters, one per line in `ublock-filters.txt`. YouTube
+  # put eric@barch.blog in an experiment that moves comments into a side panel
+  # next to the video. These filters undo it, keeping comments below the video.
+  # Source: https://techdows.com/how-to-revert-youtube-right-side-comment-desktop-layout.html
+  #
+  # uBlock replaces its "My filters" list with these on every start, so edits
+  # made in the browser dashboard are lost. Instead, edit filters in
+  # `ublock-filters.txt`, then run `home-manager switch` and restart Zen.
+  uBlockFilters = lib.filter (l: l != "") (
+    lib.splitString "\n" (builtins.readFile ./ublock-filters.txt)
+  );
 in
 {
   imports = [ inputs.zen-browser.homeModules.beta ];
@@ -143,13 +76,13 @@ in
   # creates an empty one first, before the flake's `zen-browser-default` step.
   home.activation.zenSeedSession =
     lib.hm.dag.entryBetween [ "zen-browser-default" ] [ "writeBoundary" ] ''
-      run ${pkgs.bash}/bin/bash ${./seed-session.bash} ${lib.escapeShellArg zenProfilePath} ${lib.getExe pkgs.mozlz4a}
+      run ${pkgs.bash}/bin/bash ${./seed-session.bash} ${lib.escapeShellArg (mkZenProfilePath config)} ${lib.getExe pkgs.mozlz4a}
     '';
 
   # Overrides keyboard shortcuts, keyed by <key> id. Makes ⌃/ toggle compact
   # mode instead of Zen's default ⌘S. The file is read-only, so changes made in
   # about:keyboard won't stick.
-  home.file."${zenProfilePath}/customKeys.json".text = builtins.toJSON {
+  home.file."${mkZenProfilePath config}/customKeys.json".text = builtins.toJSON {
     zen-compact-mode-toggle = {
       modifiers = "control";
       key = "/";
@@ -175,18 +108,13 @@ in
     enable = true;
     policies = {
       DisableFirefoxAccounts = true;
-      ExtensionSettings = {
-        "{d634138d-c276-4fc8-924b-40a0ea21d284}" = mkExtensionSettings "1password-x-password-manager";
-        "addon@darkreader.org" = mkExtensionSettings "darkreader";
-        "uBlock0@raymondhill.net" = mkExtensionSettings "ublock-origin";
-        "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = mkExtensionSettings "vimium-ff";
-      };
+      ExtensionSettings = builtins.mapAttrs (_: mkExtensionSettings) extensions;
       OverrideFirstRunPage = "";
       OverridePostUpdatePage = "";
       "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite.filters = uBlockFilters;
     };
     profiles.default = {
-      containers = lib.mapAttrs (_: mkContainer) spaces;
+      containers = builtins.mapAttrs (_: mkContainer) spaces;
       containersForce = true;
       search = {
         force = true;
@@ -218,7 +146,7 @@ in
         "zen.window-sync.sync-only-pinned-tabs" = true;
         "zen.workspaces.container-specific-essentials-enabled" = true;
       };
-      spaces = lib.mapAttrs mkSpace spaces;
+      spaces = builtins.mapAttrs mkSpace spaces;
       spacesForce = true;
       userChrome = builtins.readFile ./userChrome.css;
     };
