@@ -207,6 +207,9 @@ in
         "zen.ui.migration.compact-mode-button-added" = true;
         # Makes compact mode hide the address bar too, not just the sidebar.
         "zen.view.compact.hide-toolbar" = true;
+        # Moves the page down when the hidden toolbar appears, instead of
+        # covering the top of the page.
+        "zen.view.shift-down-site-on-hover" = true;
         "zen.view.show-newtab-button-top" = false;
         # Address bar in its own toolbar above the page, not in the sidebar.
         "zen.view.use-single-toolbar" = false;
