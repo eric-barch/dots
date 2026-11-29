@@ -2,14 +2,30 @@
 let
   inherit (import ./lib.nix) mkContainer mkExtensionSettings mkSpace mkZenProfilePath;
 
-  # The extensions to install, keyed by extension ID, each with the slug of its
-  # addons.mozilla.org page.
-  extensions = {
-    "{d634138d-c276-4fc8-924b-40a0ea21d284}" = "1password-x-password-manager";
-    "addon@darkreader.org" = "darkreader";
-    "uBlock0@raymondhill.net" = "ublock-origin";
-    "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = "vimium-ff";
-  };
+  # The extensions to install, each with its ID and the slug of its
+  # addons.mozilla.org page. Both are required by Zen's `ExtensionSettings`
+  # policy. Zen identifies an installed extension by its ID, which the
+  # addon developer sets in the extension itself and which never changes. The 
+  # slug is only the name in the extension's addons.mozilla.org URL, and is 
+  # used to download it.
+  extensions = [
+    {
+      id = "{d634138d-c276-4fc8-924b-40a0ea21d284}";
+      slug = "1password-x-password-manager";
+    }
+    {
+      id = "addon@darkreader.org";
+      slug = "darkreader";
+    }
+    {
+      id = "uBlock0@raymondhill.net";
+      slug = "ublock-origin";
+    }
+    {
+      id = "{d7742d87-e61d-4b78-b8a1-b469842139fa}";
+      slug = "vimium-ff";
+    }
+  ];
 
   # The configuration of each space.
   # [Containers](https://support.mozilla.org/en-US/kb/how-use-firefox-containers),
@@ -108,7 +124,7 @@ in
     enable = true;
     policies = {
       DisableFirefoxAccounts = true;
-      ExtensionSettings = builtins.mapAttrs (_: mkExtensionSettings) extensions;
+      ExtensionSettings = mkExtensionSettings extensions;
       OverrideFirstRunPage = "";
       OverridePostUpdatePage = "";
       "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite.filters = uBlockFilters;
