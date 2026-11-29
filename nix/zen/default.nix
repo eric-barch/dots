@@ -90,6 +90,16 @@ in
 {
   imports = [ inputs.zen-browser.homeModules.beta ];
 
+  # HACK: Dark Reader can't be configured by policy, and only reads settings it
+  # saved itself. On a new profile, this saves one for it first, so it follows
+  # the system's light or dark mode. It depends on Firefox's sync storage
+  # format and Dark Reader's settings format, so either changing would quietly
+  # undo it.
+  home.activation.zenSeedDarkReader =
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run ${pkgs.bash}/bin/bash ${./seed-dark-reader.bash} ${lib.escapeShellArg (mkZenProfilePath config)} ${lib.getExe' pkgs.sqlite "sqlite3"}
+    '';
+
   # HACK: The Zen flake skips writing spaces and pins when the profile has no
   # session file yet, e.g. on a new profile or after wiping Zen state. This
   # creates an empty one first, before the flake's `zen-browser-default` step.
