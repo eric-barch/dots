@@ -90,6 +90,10 @@ in
   # HACK: The Zen flake skips writing spaces and pins when the profile has no
   # session file yet, e.g. on a new profile or after wiping Zen state. This
   # creates an empty one first, before the flake's `zen-browser-default` step.
+  # TODO: Check periodically whether the Zen flake has fixed this, and remove 
+  # this step and `seed-session.bash` if it has. The skip is in
+  # `hm-module/session/store.nix` in
+  # https://github.com/0xc000022070/zen-browser-flake.
   home.activation.zenSeedSession =
     lib.hm.dag.entryBetween [ "zen-browser-default" ] [ "writeBoundary" ] ''
       run ${pkgs.bash}/bin/bash ${./seed-session.bash} ${lib.escapeShellArg (mkZenProfilePath config)} ${lib.getExe pkgs.mozlz4a}
@@ -105,12 +109,15 @@ in
     };
   };
 
-  # home-manager links `profiles.ini` from the read-only Nix store. Zen tries
-  # to record which profile it uses there, and when it can't, it opens a new
-  # empty profile instead of the one this config sets up.
+  # HACK: home-manager links `profiles.ini` from the read-only Nix store. Zen
+  # tries to record which profile it uses there, and when it can't, it opens a
+  # new empty profile instead of the one this config sets up.
   # `MOZ_LEGACY_PROFILES=1` makes Zen skip that and open the default profile.
   # On macOS, home-manager's docs say to set it with `launchctl setenv` so apps
   # opened from the Dock see it too.
+  # TODO: Remove this once the Zen flake installs `profiles.ini` as a writable
+  # file, as proposed in
+  # https://github.com/0xc000022070/zen-browser-flake/pull/401.
   launchd.agents.moz-legacy-profiles = {
     enable = true;
     config = {
@@ -146,8 +153,9 @@ in
         "extensions.formautofill.creditCards.enabled" = false;
         # Zen opens its privacy policy as a second first-run tab.
         "startup.homepage_welcome_url.additional" = "";
-        # Zen adds a compact mode toggle on first run regardless of the
-        # layout. Marking that done keeps it out.
+        # HACK: Zen adds a compact mode toggle on first run regardless of the
+        # layout, ignoring its removal in `toolbarLayout`. Marking this done 
+        # keeps it out.
         "zen.ui.migration.compact-mode-button-added" = true;
         # Makes compact mode hide the address bar too, not just the sidebar.
         "zen.view.compact.hide-toolbar" = true;
