@@ -1,3 +1,5 @@
+# Zen configuration.
+
 { inputs, config, lib, pkgs, ... }:
 let
   inherit (import ./lib.nix) mkContainer mkExtensionSettings mkSpace mkZenProfilePath;
@@ -27,10 +29,10 @@ let
     }
   ];
 
-  # The configuration of each space.
+  # Each space's configuration.
   # [Containers](https://support.mozilla.org/en-US/kb/how-use-firefox-containers),
-  # keyed by `containerId`, isolate cookies, so I can use one browsing context 
-  # for work and another for social, for example.
+  # keyed by `containerId`, isolate cookies, so one browsing context can be 
+  # used for work, another for social, etc.
   spaces = {
     blog = {
       position = 1;
@@ -48,20 +50,21 @@ let
     };
   };
 
-  # Customizations to Zen's default toolbar layout.
+  # Customizations to Zen's toolbar (the horizontal bar above the page, not the
+  # vertical sidebar to the left of it).
   toolbarLayout = {
-    # Format version of this layout. Without it, Firefox may try to migrate
+    # Format version of this layout. Without this, Firefox could try to migrate
     # the layout, adding or removing toolbar buttons.
     currentVersion = 28;
     # Buttons in each toolbar area, in order. Areas not listed here keep Zen's
     # defaults.
     placements = {
       # Removes the compact mode toggle from the top of the sidebar. Compact
-      # mode should be toggled with its keyboard shortcut instead.
+      # mode should instead be toggled with its keyboard shortcut.
       zen-sidebar-top-buttons = [ ];
-      # The toolbar above the page. `userChrome.css` moves `back-button`,
-      # `forward-button`, and `stop-reload-button` to the top of the sidebar,
-      # since Zen can't place them there natively.
+      # `userChrome.css` moves `back-button`, `forward-button`, and
+      # `stop-reload-button` to the top of the sidebar, since Zen can't place
+      # them there natively.
       nav-bar = [
         "back-button"
         "forward-button"
@@ -144,14 +147,18 @@ in
         default = "ddg";
       };
       settings = {
+        # Skips the warning page when opening about:config.
         "browser.aboutConfig.showWarning" = false;
+        # Stops Zen from asking to be the default browser.
         "browser.shell.checkDefaultBrowser" = false;
+        # Applies the toolbar layout from `toolbarLayout`.
         "browser.uiCustomization.state" = builtins.toJSON toolbarLayout;
+        # Quits on ⌘Q right away, without asking to confirm.
         "browser.warnOnQuitShortcut" = false;
         # 1Password handles addresses and cards.
         "extensions.formautofill.addresses.capture.enabled" = false;
         "extensions.formautofill.creditCards.enabled" = false;
-        # Zen opens its privacy policy as a second first-run tab.
+        # Don't open Zen's privacy policy as a first-run tab.
         "startup.homepage_welcome_url.additional" = "";
         # HACK: Zen adds a compact mode toggle on first run regardless of the
         # layout, ignoring its removal in `toolbarLayout`. Marking this done 
@@ -162,16 +169,24 @@ in
         # Moves the page down when the hidden toolbar appears, instead of
         # covering the top of the page.
         "zen.view.shift-down-site-on-hover" = true;
+        # Moves the new tab button to the bottom of the tab stack. This is more
+        # intuitive because it's where the new tab appears.
         "zen.view.show-newtab-button-top" = false;
-        # Address bar in its own toolbar above the page, not in the sidebar.
+        # Moves the address bar to its own toolbar above the page, rather than
+        # at the top of the left sidebar.
         "zen.view.use-single-toolbar" = false;
+        # Don't open Zen's welcome screen as a first-run tab.
         "zen.welcome-screen.seen" = true;
         # New windows share only pinned tabs and Essentials, not every tab.
         "zen.window-sync.sync-only-pinned-tabs" = true;
+        # Gives each space its own Essentials, based on its container.
         "zen.workspaces.container-specific-essentials-enabled" = true;
       };
       spaces = builtins.mapAttrs mkSpace spaces;
       spacesForce = true;
+      # `userChrome.css` moves `back-button`, `forward-button`, and
+      # `stop-reload-button` to the top of the sidebar, since Zen can't place
+      # them there natively.
       userChrome = builtins.readFile ./userChrome.css;
     };
   };
