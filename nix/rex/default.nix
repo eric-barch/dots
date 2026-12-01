@@ -12,4 +12,19 @@
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       run ${pkgs.bash}/bin/bash ${./install-rex.bash} ${lib.getExe pkgs.curl} ${lib.getExe' pkgs.libxml2 "xmllint"}
     '';
+
+  # Rex's settings, from its Settings window. These are Rex's own preference
+  # keys, which may change while Rex is in beta. Settings not listed here are
+  # left as they are.
+  targets.darwin.defaults."com.superlogical.rex" = {
+    # Tabs in a sidebar on the left, kept open, without session activity.
+    "Workspace.tabStyle" = "vertical";
+    "Workspace.sidebarPosition" = "left";
+    "Workspace.sidebarCollapsed" = false;
+    "Workspace.sidebarShowsActivity" = false;
+    # Compact panes, without borders.
+    "Workspace.paneDensity" = "compact";
+    # Agents don't rename sessions.
+    "rex.agents.names-sessions" = false;
+  };
 }
