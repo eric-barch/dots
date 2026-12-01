@@ -29,7 +29,6 @@ make setup
 1. Linting large JSON files takes forever and blocks other execution. Make it
    async.
 1. Sometimes when I paste a multiline function in it starts in a folded state.
-1. `yazi` is broken.
 1. Log when saving scheme.
 
 ## Wishlist
