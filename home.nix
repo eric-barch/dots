@@ -1,6 +1,6 @@
 { ... }:
 {
-  imports = [ ./nix/zen ];
+  imports = [ ./nix/rex ./nix/zen ];
 
   home.username = "ericbarch";
   home.homeDirectory = "/Users/ericbarch";
