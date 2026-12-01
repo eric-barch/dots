@@ -1,6 +1,6 @@
 # macOS settings: the ones changed from Apple's defaults.
 
-{ ... }:
+{ username, ... }:
 let
   # USB HID usage codes for the keys to swap.
   capsLock = 30064771129; # 0x700000039
@@ -96,6 +96,17 @@ in
       "com.apple.trackpad.scrolling" = 0.3125;
     };
   };
+
+  # Tap to click also needs this, in the settings macOS keeps per Mac
+  # ("currentHost"). nix-darwin can't write those, but Home Manager can.
+  home-manager.users.${username}.targets.darwin.currentHostDefaults.NSGlobalDomain."com.apple.mouse.tapBehavior" = 1;
+
+  # Makes macOS reload the settings above, so changes like tap to click take
+  # effect without logging out.
+  system.activationScripts.postActivation.text = ''
+    launchctl asuser "$(id -u -- ${username})" sudo --user=${username} -- \
+      /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+  '';
 
   # Swaps Caps Lock and Control on every keyboard. This runs at each login,
   # because macOS forgets key remapping set this way when it restarts.
