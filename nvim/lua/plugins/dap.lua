@@ -50,7 +50,7 @@ return {
       }
 
       require('dap-vscode-js').setup {
-        debugger_path = '/Users/ericbarch/.local/share/nvim/vscode-js-debug',
+        debugger_path = vim.fn.stdpath 'data' .. '/vscode-js-debug',
         adapters = { 'pwa-node', 'pwa-chrome' },
       }
 
