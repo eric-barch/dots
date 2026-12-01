@@ -1,8 +1,12 @@
 {
-  description = "eric's macOS home manager config";
+  description = "eric's macOS nix-darwin and home manager config";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -14,11 +18,32 @@
     };
   };
 
-  outputs = { nixpkgs, home-manager, ... }@inputs: {
-    homeConfigurations.ericbarch = home-manager.lib.homeManagerConfiguration {
-      pkgs = nixpkgs.legacyPackages.aarch64-darwin;
-      extraSpecialArgs = { inherit inputs; };
-      modules = [ ./home.nix ];
+  outputs = { nixpkgs, home-manager, nix-darwin, ... }@inputs:
+    let
+      # The same config for each Mac. Only the account name differs.
+      mkMac = username: nix-darwin.lib.darwinSystem {
+        specialArgs = { inherit inputs username; };
+        modules = [ ./darwin.nix ];
+      };
+    in
+    {
+      # Each is named after the Mac's account name, e.g.
+      # `darwin-rebuild switch --flake ~/.dots#eric`.
+      darwinConfigurations = {
+        ericbarch = mkMac "ericbarch";
+        eric = mkMac "eric";
+      };
+
+      # Home Manager on its own, without nix-darwin's macOS settings, for a Mac
+      # not yet switched to nix-darwin.
+      # TODO: Remove once every Mac has switched to nix-darwin.
+      homeConfigurations.ericbarch = home-manager.lib.homeManagerConfiguration {
+        pkgs = nixpkgs.legacyPackages.aarch64-darwin;
+        extraSpecialArgs = { inherit inputs; username = "ericbarch"; };
+        modules = [
+          ./home.nix
+          { programs.home-manager.enable = true; }
+        ];
+      };
     };
-  };
 }
