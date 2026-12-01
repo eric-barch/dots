@@ -28,7 +28,6 @@ require('lazy').setup {
   spec = {
     { import = 'plugins' },
   },
-  dev = { path = '~/Developer' },
 }
 
 -- vim: ts=2 sts=2 sw=2 et

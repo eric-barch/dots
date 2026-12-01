@@ -2,8 +2,7 @@
 
 return {
   {
-    'RRethy/base16-nvim',
-    dev = true,
+    'eric-barch/base16-nvim',
     config = function()
       require('base16-colorscheme').setup {
         base00 = '',
