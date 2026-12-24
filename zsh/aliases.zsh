@@ -13,7 +13,7 @@ alias ll="ls -FoGa"
 alias lg="lazygit"
 
 # neovim
-alias nv="nvim"
+alias nv="NVIM_APPNAME=nvchad nvim"
 
 # tmux
 alias tl="tmux ls"
