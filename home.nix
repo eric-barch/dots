@@ -1,6 +1,6 @@
 { username, ... }:
 {
-  imports = [ ./nix/rex ./nix/zen ./nix/nvchad ];
+  imports = [ ./nix/claude ./nix/nvchad ./nix/rex ./nix/zen ];
 
   home.username = username;
   home.homeDirectory = "/Users/${username}";

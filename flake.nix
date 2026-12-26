@@ -20,10 +20,17 @@
 
   outputs = { nixpkgs, home-manager, nix-darwin, ... }@inputs:
     let
+      # Non-free packages to allow, by name. Everything else must be free.
+      allowUnfreePredicate =
+        pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "claude-code" ];
+
       # The same config for each Mac. Only the account name differs.
       mkMac = username: nix-darwin.lib.darwinSystem {
         specialArgs = { inherit inputs username; };
-        modules = [ ./darwin.nix ];
+        modules = [
+          ./darwin.nix
+          { nixpkgs.config = { inherit allowUnfreePredicate; }; }
+        ];
       };
     in
     {
@@ -38,7 +45,10 @@
       # not yet switched to nix-darwin.
       # TODO: Remove once every Mac has switched to nix-darwin.
       homeConfigurations.ericbarch = home-manager.lib.homeManagerConfiguration {
-        pkgs = nixpkgs.legacyPackages.aarch64-darwin;
+        pkgs = import nixpkgs {
+          system = "aarch64-darwin";
+          config = { inherit allowUnfreePredicate; };
+        };
         extraSpecialArgs = { inherit inputs; username = "ericbarch"; };
         modules = [
           ./home.nix
