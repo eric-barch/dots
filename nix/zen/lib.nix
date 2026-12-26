@@ -12,24 +12,6 @@ let
   # depending on the pin.
   mkGoogleUrl =
     email: continue: "https://accounts.google.com/AccountChooser?Email=${email}&continue=${continue}";
-
-  # Zen saves the state for each space and pin under a UUID. This function
-  # derives the UUID from a seed (e.g. `zen-space-blog`) so it stays consistent
-  # across rebuilds. If it changed on rebuild (e.g. if we used a random UUID),
-  # the following would happen:
-  #
-  #   - Spaces: Zen would replace the old space with a new empty one, and
-  #             since `spacesForce = true` in `default.nix`, `home-manager` 
-  #             would delete the old one and its state would be lost.
-  #   - Pins: Each pin would reset, dropping any state tied to it (e.g. the
-  #           tab it had open).
-  mkUuid =
-    seed:
-    let
-      h = builtins.hashString "sha256" seed;
-      s = builtins.substring;
-    in
-    "${s 0 8 h}-${s 8 4 h}-4${s 13 3 h}-8${s 17 3 h}-${s 20 12 h}";
 in
 {
   # Converts a space from the format of the `spaces` attribute set in
@@ -62,19 +44,16 @@ in
   # `default.nix` into the format of the Zen module's `spaces` option, with 
   # Gmail and Google Calendar pinned as Essentials.
   mkSpace = name: space: {
-    id = mkUuid "zen-space-${name}";
     inherit (space) position icon;
     container = space.containerId;
     pins = {
       gmail = {
-        id = mkUuid "zen-pin-${name}-gmail";
         url = mkGoogleUrl space.email "https://mail.google.com/mail/";
         position = 1;
         isEssential = true;
         container = space.containerId;
       };
       googleCalendar = {
-        id = mkUuid "zen-pin-${name}-calendar";
         url = mkGoogleUrl space.email "https://calendar.google.com/calendar/";
         position = 2;
         isEssential = true;
