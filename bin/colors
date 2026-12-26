@@ -1,8 +1,8 @@
 #!/bin/sh
 # Print terminal colors
 
-# Capture argument, else use default of 21 to display Base21 colors
-COLOR_RANGE="${1:-21}"
+# Capture argument, else use default of 23 to display slots 0–23
+COLOR_RANGE="${1:-23}"
 
 # Number of columns in output
 COLS=8

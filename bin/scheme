@@ -2,7 +2,7 @@
 # Set terminal colors
 
 # Paths
-SCHEMES_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/schemes/base16"
+SCHEMES_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/schemes"
 STATE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/scheme"
 
 # Helpers
@@ -37,19 +37,32 @@ get_filepath_stem() {
   printf '%s\n' "$stem"
 }
 
+# Prefers the base24 version of a scheme that also exists as base16
 get_stem_filepath() {
   stem="$1"
 
-  filepath="$SCHEMES_DIR/$1.y*ml"
-  set -- $filepath
+  for system in base24 base16; do
+    set -- "$SCHEMES_DIR/$system/$stem".y*ml
 
-  [ -r "$1" ] && printf '%s\n' "$1" || return 1
+    [ -r "$1" ] && {
+      printf '%s\n' "$1"
+      return 0
+    }
+  done
+
+  return 1
 }
 
 get_random_scheme_filepath() {
-  set -- "$SCHEMES_DIR/"*.y*ml
+  # Every scheme name once, even if it exists as both base16 and base24
+  names=$(
+    for filepath in "$SCHEMES_DIR/base24/"*.y*ml "$SCHEMES_DIR/base16/"*.y*ml; do
+      [ -r "$filepath" ] && get_filepath_stem "$filepath"
+    done | sort -u
+  )
+  set -- $names
 
-  [ -r "$1" ] || {
+  [ $# -gt 0 ] || {
     echo "error: no scheme files found in $SCHEMES_DIR" >&2
     return 1
   }
@@ -72,20 +85,26 @@ get_random_scheme_filepath() {
   target_index=$(( random_num % count ))
 
   index=0
-  for filepath in "$@"; do
+  for name in "$@"; do
     [ $index -eq $target_index ] && {
-      printf '%s\n' "$filepath"
+      get_stem_filepath "$name"
       return
     }
     index=$(( index + 1 ))
   done
 }
 
+# Prints base00–base0F, or base00–base17 for a base24 scheme
 parse_scheme_file() {
   filepath="$1"
 
+  count=16
+  case "$filepath" in
+    "$SCHEMES_DIR/base24/"*) count=24 ;;
+  esac
+
   i=0
-  while [ "$i" -lt 16 ]; do
+  while [ "$i" -lt "$count" ]; do
     key=$(printf 'base%02X' "$i")
     i=$(( i + 1 ))
 
@@ -140,6 +159,11 @@ apply_scheme() {
     return 1
   }
 
+  # A base16 scheme gets base24's fallbacks for base10–base17, from the base24
+  # spec: base00 for the darker backgrounds, and the normal colors for the
+  # bright ones. So slots 9–14 and 22–23 always hold the loaded scheme's colors.
+  [ $# -ge 24 ] || set -- "$@" "$1" "$1" "$9" "${11}" "${12}" "${13}" "${14}" "${15}"
+
   emit_osc 10 "$6"    # foreground
   emit_osc 11 "$1"    # background
   emit_osc 12 "${14}" # cursor
@@ -155,12 +179,12 @@ apply_scheme() {
   emit_osc_4 7  "$6"
 
   emit_osc_4 8  "$4"
-  emit_osc_4 9  "$9"
-  emit_osc_4 10 "${12}"
-  emit_osc_4 11 "${11}"
-  emit_osc_4 12 "${14}"
-  emit_osc_4 13 "${15}"
-  emit_osc_4 14 "${13}"
+  emit_osc_4 9  "${19}" # base12, bright red
+  emit_osc_4 10 "${21}" # base14, bright green
+  emit_osc_4 11 "${20}" # base13, bright yellow
+  emit_osc_4 12 "${23}" # base16, bright blue
+  emit_osc_4 13 "${24}" # base17, bright magenta
+  emit_osc_4 14 "${22}" # base15, bright cyan
   emit_osc_4 15 "$8"
 
   emit_osc_4 16 "${10}"
@@ -169,6 +193,10 @@ apply_scheme() {
   emit_osc_4 19 "$3"
   emit_osc_4 20 "$5"
   emit_osc_4 21 "$7"
+
+  # No standard slot for these two
+  emit_osc_4 22 "${17}" # base10, darker background
+  emit_osc_4 23 "${18}" # base11, darkest background
 }
 
 show_help() {
