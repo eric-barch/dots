@@ -1,4 +1,6 @@
 return {
+  { "nvchad/base46", url = "https://github.com/eric-barch/base46" },
+
   {
     "stevearc/conform.nvim",
     -- event = 'BufWritePre', -- uncomment for format on save

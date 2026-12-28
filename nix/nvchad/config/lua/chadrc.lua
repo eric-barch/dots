@@ -6,7 +6,7 @@
 local M = {}
 
 M.base46 = {
-	theme = "catppuccin",
+	theme = "terminal",
 	integrations = { "codecompanion" },
 
 	-- hl_override = {
