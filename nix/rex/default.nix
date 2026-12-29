@@ -13,6 +13,9 @@
       run ${pkgs.bash}/bin/bash ${./install-rex.bash} ${lib.getExe pkgs.curl} ${lib.getExe' pkgs.libxml2 "xmllint"}
     '';
 
+  # Rex's key bindings
+  xdg.configFile."rex/init.lua".source = ./init.lua;
+
   # Rex's settings, from its Settings window. These are Rex's own preference
   # keys, which may change while Rex is in beta. Settings not listed here are
   # left as they are.
