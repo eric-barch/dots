@@ -1,5 +1,6 @@
 return {
-  { "nvchad/base46", url = "https://github.com/eric-barch/base46" },
+  -- loads first because it sets `vim.g.base46_cache`, which other plugins read
+  { "nvchad/base46", url = "https://github.com/eric-barch/base46", lazy = false, priority = 1000 },
 
   {
     "stevearc/conform.nvim",
