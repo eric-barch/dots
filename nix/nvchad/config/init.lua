@@ -28,6 +28,7 @@ require("lazy").setup({
 -- load theme
 dofile(vim.g.base46_cache .. "defaults")
 dofile(vim.g.base46_cache .. "statusline")
+require("base46.palette").setup()
 
 require "options"
 require "autocmds"
