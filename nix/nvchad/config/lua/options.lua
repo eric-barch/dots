@@ -1,8 +1,7 @@
--- NvChad's options add Mason's folder to PATH. Replace it with the tools
--- installed by Nix (see default.nix).
-local path = vim.env.PATH
 require "nvchad.options"
-vim.env.PATH = vim.fn.stdpath "data" .. "/tools/bin:" .. path
+
+-- Add the tools installed by Nix (see default.nix) to Neovim's PATH
+vim.env.PATH = vim.fn.stdpath "data" .. "/tools/bin:" .. vim.env.PATH
 
 -- add yours here!
 
