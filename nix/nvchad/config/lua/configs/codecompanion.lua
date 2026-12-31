@@ -3,14 +3,12 @@
 -- Secrets come from 1Password (Barch Family > Private) when an adapter
 -- starts, never from this repo.
 
-local adapters = require "codecompanion.adapters"
-
 return {
   adapters = {
     -- Claude Code through `claude-agent-acp`, on the Claude subscription
     acp = {
       claude_code = function()
-        return adapters.extend("claude_code", {
+        return require("codecompanion.adapters").extend("claude_code", {
           env = {
             -- "Claude Code (codecompanion.nvim)"
             CLAUDE_CODE_OAUTH_TOKEN = "cmd:op read op://Private/w54vy3xqgtc65ayqz4bk4sjabq/credential",
@@ -21,7 +19,7 @@ return {
     -- The Anthropic API, billed per token
     http = {
       anthropic = function()
-        return adapters.extend("anthropic", {
+        return require("codecompanion.adapters").extend("anthropic", {
           env = {
             -- "Anthropic (codecompanion.nvim)"
             api_key = "cmd:op read op://Private/xakspen4v6krujc44d2wlotiaq/credential",

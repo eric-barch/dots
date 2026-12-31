@@ -45,8 +45,6 @@ return {
       "nvim-lua/plenary.nvim",
       "nvim-treesitter/nvim-treesitter"
     },
-    opts = function()
-      return require "configs.codecompanion"
-    end,
+    opts = require "configs.codecompanion",
   },
 }
