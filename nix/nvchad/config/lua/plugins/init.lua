@@ -2,6 +2,12 @@ return {
   -- loads first because it sets `vim.g.base46_cache`, which other plugins read
   { "nvchad/base46", url = "https://github.com/eric-barch/base46", lazy = false, priority = 1000 },
 
+  -- Nix installs language servers and formatters instead (see default.nix)
+  {
+    "mason-org/mason.nvim",
+    enabled = false,
+  },
+
   {
     "stevearc/conform.nvim",
     -- event = 'BufWritePre', -- uncomment for format on save

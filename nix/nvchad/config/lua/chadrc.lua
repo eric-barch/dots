@@ -8,6 +8,7 @@ local M = {}
 M.base46 = {
 	theme = "terminal",
 	integrations = { "codecompanion" },
+	excluded = { "mason" },
 
 	-- hl_override = {
 	-- 	Comment = { italic = true },
