@@ -50,11 +50,6 @@ local lazy_config = require "configs.lazy"
 -- `~/.local/share/nvchad/lazy/lazy.nvim/lua/lazy/init.lua`.
 require("lazy").setup(lazy_plugins, lazy_config)
 
--- load theme
-dofile(vim.g.base46_cache .. "defaults")
-dofile(vim.g.base46_cache .. "statusline")
-require("base46.palette").setup()
-
 require "options"
 require "autocmds"
 
