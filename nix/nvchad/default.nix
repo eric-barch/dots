@@ -2,9 +2,10 @@
 
 { config, pkgs, ... }:
 {
-  # Links ~/.config/nvchad to the config in this repo, outside the Nix store,
-  # so edits take effect without a switch and lazy.nvim can write
-  # lazy-lock.json. Run it with NVIM_APPNAME=nvchad.
+  # Link `./config` to `~/.config/nvchad`, outside the Nix store, so edits take 
+  # effect without a switch and lazy.nvim can write `lazy-lock.json`. Run this 
+  # version of Neovim (instead of the default config at `~/.nvim`) by setting 
+  # `NVIM_APPNAME=nvchad` before calling `nvim`.
   xdg.configFile."nvchad".source =
     config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/.dots/nix/nvchad/config";
