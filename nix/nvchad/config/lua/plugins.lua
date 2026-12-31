@@ -56,12 +56,24 @@ return {
   -- servers. Uses `config` because `nvim-lspconfig` only provides config 
   -- files, with no `setup` function to pass `opts` to. This `config` replaces 
   -- NvChad's (instead of merging like `opts`), so `./configs/lspconfig.lua` 
-  -- calls NvChad's `defaults()` itself.
+  -- does what NvChad's `defaults()` does itself.
   {
     "neovim/nvim-lspconfig",
     config = function()
       require "configs.lspconfig"
     end,
+  },
+
+  -- Tells `lua_ls` where Neovim finds modules, so `K` and `gd` work on
+  -- `require`s. Plain Lua looks for `require "options"` at `./options.lua`
+  -- (relative to `:pwd`). Neovim looks for `lua/options.lua` in each
+  -- runtimepath folder. `lua_ls` follows plain Lua unless `lazydev.nvim`
+  -- tells it otherwise.
+  {
+    "folke/lazydev.nvim",
+    ft = "lua",
+    -- Make NvChad's type hints available to `lazydev.nvim`.
+    opts = { library = { "ui/nvchad_types" } },
   },
 
   -- AI chat and inline edits. Loads the first time one of the `cmd` commands 
