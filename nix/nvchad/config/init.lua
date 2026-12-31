@@ -17,28 +17,14 @@ if not vim.uv.fs_stat(lazy_path) then
 end
 
 -- Add `lazy_path` to the beginning of Neovim's `runtimepath`, the list of
--- directories Neovim searches for the files it needs while running (for 
--- example, plugins, lua modules, and help docs). Without this, 
--- `require("lazy")` below would fail.
+-- directories Neovim searches for the files it needs to work (for example, 
+-- plugins, lua modules, and help docs). Without this, `require("lazy")` below 
+-- would fail.
 vim.opt.rtp:prepend(lazy_path)
 
--- The `lazy.nvim` plugin spec for NvChad. For the shape of the spec, see
--- `:h lazy.nvim*plugin-spec`.
-local nv_chad = {
-  "NvChad/NvChad",
-  lazy = false,
-  branch = "v2.5",
-  import = "nvchad.plugins"
-}
-
--- Not a plugin spec itself; loads the user's plugins from `./lua/plugins/`.
-local user_plugins = { import = "plugins" }
-
-
-local lazy_plugins = {
-  nv_chad,
-  user_plugins
-}
+-- Passing this table to `setup` as the lazy plugin spec causes lazy.nvim to 
+-- import the plugins specified in `./lua/plugins.lua`.
+local lazy_plugins = { import = "plugins" }
 
 -- Set local constant `lazy_config` to the table returned by 
 -- `./lua/configs/lazy.lua`.

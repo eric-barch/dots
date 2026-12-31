@@ -1,4 +1,11 @@
 return {
+  {
+    "NvChad/NvChad",
+    lazy = false,
+    branch = "v2.5",
+    import = "nvchad.plugins",
+  },
+
   -- loads first because it sets `vim.g.base46_cache`, which other plugins read
   {
     "nvchad/base46",
