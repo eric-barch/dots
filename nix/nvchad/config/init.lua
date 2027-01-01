@@ -32,13 +32,17 @@ local lazy_config = require "configs.lazy"
 
 -- Neovim looks for `"lazy"` in the `lua/` directory of each directory on 
 -- `runtimepath`, taking the first match. Because `lazy_path` was prepended to 
--- `runtimepath` above, in this case the match will be
+-- `runtimepath` above, in this case the match should be
 -- `~/.local/share/nvchad/lazy/lazy.nvim/lua/lazy/init.lua`.
 require("lazy").setup(lazy_plugins, lazy_config)
 
 require "options"
 require "autocmds"
 
+-- Don't block startup to load keyboard shortcuts. Unlike options (needed 
+-- before the first draw) and autocommands (needed before their events fire),
+-- mappings don't need to be loaded until the first key is pressed, so they're
+-- loaded just after startup instead.
 vim.schedule(function()
   require "mappings"
 end)
